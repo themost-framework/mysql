@@ -557,7 +557,7 @@ class MySqlAdapter {
                     },
                     //3. Check if migration has already been applied
                     function (arg, cb) {
-                        self.execute('SELECT COUNT(*) AS `count` FROM `migrations` WHERE `appliesTo`=? and `version`=?',
+                        self.execute('SELECT COUNT(*) AS `count` FROM `migrations` WHERE `appliesTo`=? and `version`>=?',
                             [migration.appliesTo, migration.version], function (err, result) {
                                 if (err) {
                                     return cb(err);
@@ -577,7 +577,7 @@ class MySqlAdapter {
                             if (err) {
                                 return cb(err);
                             }
-                            return cb(null, exists ? -1 : 0);
+                            return cb(null, exists ? 1 : 0);
                         });
                     },
                     //4b. Migrate target table (create or alter)
