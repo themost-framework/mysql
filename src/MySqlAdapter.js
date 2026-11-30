@@ -140,22 +140,25 @@ class MySqlAdapter {
     close(callback) {
         const self = this;
         callback = callback || function () { };
-        if (self.rawConnection == null)
-            return;
+        // exit if there is no open connection
+        if (self.rawConnection == null) {
+            return callback();
+        }
+        // release connection if connection pooling is enabled
         if (self.connectionPooling) {
             self.rawConnection.release();
             self.rawConnection = null;
+            return callback();
         }
-        else {
-            self.rawConnection.end(function (err) {
-                if (err) {
-                    TraceUtils.error('An error occurred while closing database connection');
-                    TraceUtils.error(err);
-                }
-                self.rawConnection = null;
-                callback();
-            });
-        }
+        // close the connection if connection pooling is not enabled
+        void self.rawConnection.end(function (err) {
+            if (err) {
+                TraceUtils.error('An error occurred while closing database connection');
+                TraceUtils.error(err);
+            }
+            self.rawConnection = null;
+            return callback();
+        });
     }
 
     closeAsync() {
